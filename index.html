@@ -67,12 +67,33 @@ p{margin:0}
 .btn--ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
 .btn--sm{padding:8px 16px;min-height:40px;font-size:.96rem}
 
-/* hero */
-.hero{padding-block:36px 8px;display:grid;gap:28px}
-.hero h1{font-size:clamp(1.85rem,5.2vw,3.35rem);font-weight:800;line-height:1.6;max-width:22ch}
-.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--ai-soft) 62%);padding-inline:.1em}
-.hero p.lead{max-width:60ch;color:var(--ink-2);font-size:1.08rem}
+/* hero: the promise on the left, a real before and after on the right */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:32px 24px;align-items:center}
+@media (min-width:960px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:52px;padding-block:44px 32px}}
+.hero__copy{display:grid;gap:20px;min-width:0}
+.hero h1{font-size:clamp(1.9rem,4.3vw,3.5rem);font-weight:800;letter-spacing:-.015em}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 64%,var(--ai) 64%,var(--ai) 90%,transparent 90%);background-color:transparent}
+:root[lang="my"] .hero h1{font-size:clamp(1.55rem,3vw,2.4rem);line-height:1.75;letter-spacing:0;text-wrap:wrap}
+.nb{white-space:nowrap}
+.hero p.lead{max-width:52ch;color:var(--ink-2);font-size:1.1rem}
 .hero__cta{display:flex;flex-wrap:wrap;gap:10px}
+.hshow{margin:0;width:100%;max-width:600px;justify-self:center;min-width:0}
+.hshow figcaption{font:700 .95rem/1.6 var(--f-body);margin-bottom:10px}
+.hshow__out{position:relative}
+.hshow__out .vid{box-shadow:var(--shadow);border-radius:18px}
+.hshow__out .vid__lbl{display:none}
+.hshow__out .vid__btn{justify-content:flex-end}
+.hshow__out .vid.is-playing{z-index:2}
+.hshow__tag{position:absolute;left:10px;top:10px;font:700 .8rem/1.4 var(--f-body);padding:5px 10px;border-radius:8px;background:var(--ink);color:var(--paper);pointer-events:none}
+.hshow__tag--out{z-index:3;background:var(--out);color:#fff}
+.hshow__out:has(.is-playing) .hshow__tag{display:none}
+.hshow__below{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:16px;align-items:start}
+.hshow__in{position:relative;z-index:1;margin:-34px 0 0 14px;padding:5px;border-radius:14px;background:var(--card);box-shadow:var(--shadow),0 0 0 1px var(--line);transform:rotate(-2deg)}
+.hshow__in img{width:100%;height:auto;border-radius:10px}
+.hshow__steps{margin:0;padding:14px 0 0;list-style:none;display:grid;gap:10px;counter-reset:h;font-size:.95rem;line-height:1.6}
+.hshow__steps li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;counter-increment:h}
+.hshow__steps li::before{content:counter(h);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--ai);color:#2A1C00;font:800 .8rem/1 var(--f-body)}
+@media (max-width:459px){.hshow__below{grid-template-columns:1fr;gap:0}.hshow__in{width:68%;margin-top:-22px}}
 
 /* the transformation component */
 .flow{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:stretch}
@@ -269,6 +290,7 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display
 :root[lang="en"] h1,:root[lang="en"] h2,:root[lang="en"] h3,:root[lang="en"] h4{line-height:1.25}
 :root[lang="en"] .hero h1{line-height:1.2}
 @media (max-width:599px){.brand{line-height:1.25}.brand__rest{display:none}.lang button{padding:4px 8px;font-size:.74rem}.bar__end{gap:6px}}
+@media (max-width:359px){.brand>span:last-child{display:none}.brand__mark{flex:none}}
 /* phones: larger type, tighter spacing */
 @media (max-width:599px){
   html{font-size:17px}
@@ -276,9 +298,9 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display
   .bar__in{padding-block:8px}
   .brand small{display:none}
   .brand__mark{width:32px;height:32px}
-  .hero{padding-block:14px 0;gap:14px}
-  .hero h1{font-size:1.75rem;line-height:1.55}
-  .hero p.lead{font-size:1.04rem}
+  .hero{padding-block:18px 8px;gap:24px}
+  .hero__copy{gap:14px}
+  .hero p.lead{font-size:1.02rem}
   .hero__cta .btn{flex:1 1 auto}
   .how{gap:4px;margin-top:0}
   .how div{padding:10px 2px 10px}
@@ -629,18 +651,20 @@ function home(){
   var cards=CATS.map(function(c){
     return '<a class="cat" href="#'+c.id+'"><div class="cat__top"><span class="cat__icon" aria-hidden="true">'+ICONS[c.id]+'</span><span class="cat__no">'+c.no+'</span></div>'+
       '<div class="cat__body"><h2>'+c.title+'</h2><p>'+c.desc+'</p><div class="cat__foot"><span class="price-pill">'+c.price+'</span><span class="btn btn--sm">View Services →</span></div></div></a>';}).join('');
-  return '<section class="hero"><div><span class="eyebrow">Pwint AI Digital Services</span></div>'+
-   ("<h1>"+L("Make your ","AI နည်းပညာနဲ့ သင့်လုပ်ငန်းရဲ့ ")+"<em>"+"Marketing"+"</em>"+L(" and operations work better with AI."," နဲ့ လုပ်ငန်းလည်ပတ်မှုတွေကို ပိုမိုထိရောက်အောင် ပြောင်းလဲလိုက်ပါ။")+"</h1>")+
-   ("<p class=\"lead\">"+L("We use AI to automate your marketing, cut down daily tasks and help your business grow faster.","Marketing လုပ်ငန်းစဉ်တွေကို အလိုအလျောက်လုပ်ဆောင်နိုင်ဖို့၊ နေ့စဉ်လုပ်ငန်းတာဝန်တွေကို လျှော့ချနိုင်ဖို့နဲ့ လုပ်ငန်းတိုးတက်မှုကို ပိုမိုမြန်ဆန်စေဖို့ AI နည်းပညာနဲ့ ကူညီပေးပါတယ်။")+"</p>")+
-   ("<div class=\"hero__cta\">"+"<a class=\"btn\" href=\"#video\">"+L("View services ↓","Services ကြည့်မယ် ↓")+"</a>"+"<a class=\"btn btn--ghost\" href=\"#enquiry\" data-enquire=\"\">"+L("Discuss your project →","Project ဆွေးနွေးမယ် →")+"</a>"+"</div>")+
-   ("<div>"+"<div class=\"flow__title\">"+L("Example: a walkthrough video from one property photo","ဥပမာ - Property ဓာတ်ပုံတစ်ပုံကနေ Walkthrough Video")+"</div>")+flow({
-     inp: shot("property-input.jpg","Original property listing photo",L("Original property photo","မူရင်း Property ဓာတ်ပုံ")),
-     steps:[L("Arrange the photo into scenes","ဓာတ်ပုံကို Scene အဖြစ် စီစဉ်"),L("Create camera movement with AI","AI နဲ့ ကင်မရာ လှုပ်ရှားမှု ဖန်တီး"),L("Edit and export for social media","Edit လုပ်ပြီး Social Media Format ထုတ်")],
-     out: t("Walkthrough Video")+vid("walk-property")})+'</div></section>'+
+  var title=L('Make your <em>marketing</em> and operations work better with AI.',
+    ['AI နည်းပညာနဲ့','သင့်လုပ်ငန်းရဲ့','<em>Marketing</em> နဲ့','လုပ်ငန်းလည်ပတ်မှုတွေကို','ပိုမိုထိရောက်အောင်','ပြောင်းလဲလိုက်ပါ။'].map(function(x){return '<span class="nb">'+x+'</span>';}).join(' '));
+  var steps=[L("Arrange the photo into scenes","ဓာတ်ပုံကို Scene အဖြစ် စီစဉ်"),L("Create camera movement with AI","AI နဲ့ ကင်မရာ လှုပ်ရှားမှု ဖန်တီး"),L("Edit and export for social media","Edit လုပ်ပြီး Social Media Format ထုတ်")];
+  return '<section class="hero"><div class="hero__copy"><h1>'+title+'</h1>'+
+   '<p class="lead">'+L("We use AI to automate your marketing, cut down daily tasks and help your business grow faster.","Marketing လုပ်ငန်းစဉ်တွေကို အလိုအလျောက်လုပ်ဆောင်နိုင်ဖို့၊ နေ့စဉ်လုပ်ငန်းတာဝန်တွေကို လျှော့ချနိုင်ဖို့နဲ့ လုပ်ငန်းတိုးတက်မှုကို ပိုမိုမြန်ဆန်စေဖို့ AI နည်းပညာနဲ့ ကူညီပေးပါတယ်။")+'</p>'+
+   '<div class="hero__cta"><button class="btn" type="button" data-scroll="services">'+L("View services ↓","Services ကြည့်မယ် ↓")+'</button><a class="btn btn--ghost" href="#enquiry" data-enquire="">'+L("Discuss your project →","Project ဆွေးနွေးမယ် →")+'</a></div></div>'+
+   '<figure class="hshow"><figcaption>'+L("One property photo becomes a walkthrough video","Property ဓာတ်ပုံတစ်ပုံကနေ Walkthrough Video")+'</figcaption>'+
+   '<div class="hshow__out"><span class="hshow__tag hshow__tag--out">'+L("Your video","သင်ရမယ့် Video")+'</span>'+vid("walk-property")+'</div>'+
+   '<div class="hshow__below"><div class="hshow__in"><img src="property-input.jpg" width="640" height="480" alt="Original property listing photo"><span class="hshow__tag">'+L("Your photo","သင့်ဓာတ်ပုံ")+'</span></div>'+
+   '<ol class="hshow__steps">'+steps.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div></figure></section>'+
    ("<section aria-label=\"How it works\">"+"<div class=\"how\">"+"<div>"+"<span class=\"eyebrow\">"+"YOU HAVE"+"</span>"+"<h3>"+L("What you have","သင့်မှာရှိတာ")+"</h3>"+"<p>"+L("Photos, ideas, data, manual work","ဓာတ်ပုံ၊ Idea၊ Data၊ ကိုယ်တိုင်လုပ်နေရတဲ့ အလုပ်")+"</p>"+"</div>")+
    ("<div>"+"<span class=\"eyebrow\">"+"I TRANSFORM"+"</span>"+"<h3>"+L("AI transforms it","AI နဲ့ ပြောင်းလဲပေးမယ်")+"</h3>"+"<p>"+"AI + Design + Automation + Research"+"</p>"+"</div>")+
    ("<div>"+"<span class=\"eyebrow\">"+"YOU GET"+"</span>"+"<h3>"+L("What you get","သင်ရမယ့်အရာ")+"</h3>"+"<p>"+L("Videos, websites, automation, organised data","Video၊ Website၊ Automation၊ စုစည်းပြီးသား Data")+"</p>"+"</div>"+"</div>"+"</section>")+
-   ("<section style=\"margin-top:34px\">"+"<span class=\"eyebrow\">"+"Services"+"</span>"+"<h2 style=\"font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;margin-top:6px\">"+L("What we can do for you","ဘာလုပ်ပေးနိုင်လဲ")+"</h2>"+"<div class=\"cats\">")+cards+'</div></section>'+
+   ("<section id=\"services\" style=\"margin-top:34px;scroll-margin-top:72px\">"+"<span class=\"eyebrow\">"+"Services"+"</span>"+"<h2 style=\"font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;margin-top:6px\">"+L("What we can do for you","ဘာလုပ်ပေးနိုင်လဲ")+"</h2>"+"<div class=\"cats\">")+cards+'</div></section>'+
    '<section style="margin-top:34px">'+cta("")+'</section>';
 }
 function category(c){
@@ -700,6 +724,7 @@ window.addEventListener("hashchange",route);
 /* ---------- interactions ---------- */
 document.addEventListener("click",function(e){
   var lb=e.target.closest("[data-lang]"); if(lb){ setLang(lb.getAttribute("data-lang")); return; }
+  var sc=e.target.closest("[data-scroll]"); if(sc){ document.getElementById(sc.getAttribute("data-scroll")).scrollIntoView(); return; }
   var enq=e.target.closest("[data-enquire]"); if(enq){ selected=enq.getAttribute("data-enquire")||selected; }
   var b=e.target.closest(".vid__btn");
   if(b){
