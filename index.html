@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="my">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -259,6 +259,16 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display
 @media (min-width:760px){.fcards--2{grid-template-columns:repeat(2,1fr)}}
 .svc .fcard{background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--line)}
 @media (max-width:599px){.cat__top{padding:14px 16px 0}.cat__icon{width:48px;height:48px}}
+/* language switch */
+.bar__end{display:flex;align-items:center;gap:8px;flex:none}
+.lang{display:flex;padding:3px;gap:2px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line-2)}
+.lang button{border:0;background:transparent;cursor:pointer;border-radius:999px;padding:4px 10px;min-height:34px;font:700 .82rem/1.6 var(--f-body);color:var(--ink-2);white-space:nowrap}
+.lang button[aria-pressed="true"]{background:var(--btn-bg);color:var(--btn-fg)}
+/* English needs less line height than Burmese */
+:root[lang="en"] body{line-height:1.65}
+:root[lang="en"] h1,:root[lang="en"] h2,:root[lang="en"] h3,:root[lang="en"] h4{line-height:1.25}
+:root[lang="en"] .hero h1{line-height:1.2}
+@media (max-width:599px){.brand{line-height:1.25}.brand__rest{display:none}.lang button{padding:4px 8px;font-size:.74rem}.bar__end{gap:6px}}
 /* phones: larger type, tighter spacing */
 @media (max-width:599px){
   html{font-size:17px}
@@ -308,9 +318,15 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display
 <body>
 
 <header class="bar"><div class="bar__in">
-  <a class="brand" href="#home" aria-label="Home"><span class="brand__mark">AI</span><span>Pwint AI Digital Services<small>Myanmar · Video · Automation · Data · Web</small></span></a>
+  <a class="brand" href="#home" aria-label="Home"><span class="brand__mark">AI</span><span>Pwint AI<span class="brand__rest"> Digital Services</span><small>Myanmar · Video · Automation · Data · Web</small></span></a>
   <nav class="nav" id="nav" aria-label="Services"></nav>
-  <a class="btn btn--sm" href="#enquiry" data-enquire="">ဆွေးနွေးမယ်</a>
+  <div class="bar__end">
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true" aria-label="English">EN</button>
+      <button type="button" data-lang="my" lang="my" aria-pressed="false" aria-label="Burmese">မြန်မာ</button>
+    </div>
+    <a class="btn btn--sm" href="#enquiry" data-enquire="" id="barCta">Enquire</a>
+  </div>
 </div></header>
 <main class="wrap" id="app"></main>
 
@@ -320,6 +336,11 @@ footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);display
 /* ---------- config ---------- */
 var ENQUIRY_EMAIL = "pwintsanwork@gmail.com";   // enquiries are sent here
 var VIBER_NUMBER  = "";                          // optional: shown on the enquiry page when filled in
+
+/* ---------- language (default: English) ---------- */
+var LANG="en";
+try{ if(localStorage.getItem("lang")==="my") LANG="my"; }catch(e){}
+function L(en,my){ return LANG==="my"?my:en; }
 
 /* ---------- media ---------- */
 var V = {
@@ -390,22 +411,22 @@ function node(kind,tag,title,inner){return '<div class="node node--'+kind+'"><sp
 function flow(f){
   var ai='<ul class="steps">'+f.steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ul>';
   return '<div class="flow">'+
-    node("in","INPUT","သင်ပေးရမယ့်အရာ",f.inp)+ARROW+
-    node("ai","AI PROCESS","AI နဲ့ ပြောင်းလဲပေးခြင်း",ai)+ARROW+
-    node("out","OUTPUT","သင်ရရှိမယ့် Result",f.out)+'</div>';
+    node("in","INPUT",L("What you provide","သင်ပေးရမယ့်အရာ"),f.inp)+ARROW+
+    node("ai","AI PROCESS",L("How AI transforms it","AI နဲ့ ပြောင်းလဲပေးခြင်း"),ai)+ARROW+
+    node("out","OUTPUT",L("The result you get","သင်ရရှိမယ့် Result"),f.out)+'</div>';
 }
 function t(s){return '<p class="t">'+s+'</p>';}
 
 /* ---------- package ---------- */
 function pkg(p){
   var chips=(p.chips||[]).map(function(c,i){return '<span class="chip'+(i?' chip--ai':'')+'">'+c+'</span>';}).join('');
-  var incl=p.inc?'<div><div class="sub">ပါဝင်သည်များ</div><ul class="incl">'+p.inc.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul></div>':'';
+  var incl=p.inc?("<div>"+"<div class=\"sub\">"+L("What's included","ပါဝင်သည်များ")+"</div>"+"<ul class=\"incl\">")+p.inc.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul></div>':'';
   return '<div class="pkg"><div><div class="sub">Package</div><div class="pkg__price">'+p.price+(p.per?'<small>'+p.per+'</small>':'')+'</div>'+
     (chips?'<div class="chips">'+chips+'</div>':'')+(p.note?'<p class="pkg__note">'+p.note+'</p>':'')+
-    '<a class="btn" href="#enquiry" data-enquire="'+p.svc+'">'+(p.cta||"ဒီ Package ကို ဆွေးနွေးမယ် →")+'</a></div>'+incl+'</div>';
+    '<a class="btn" href="#enquiry" data-enquire="'+p.svc+'">'+(p.cta||L("Discuss this package →","ဒီ Package ကို ဆွေးနွေးမယ် →"))+'</a></div>'+incl+'</div>';
 }
 function cta(svc,title){
-  return '<div class="cta"><h3>'+(title||"ဒီလို Content / Solution လိုချင်ပါသလား?")+'</h3><a class="btn" href="#enquiry" data-enquire="'+svc+'">Project ဆွေးနွေးမယ် →</a></div>';
+  return '<div class="cta"><h3>'+(title||L("Need content or a solution like this?","ဒီလို Content / Solution လိုချင်ပါသလား?"))+'</h3><a class="btn" href="#enquiry" data-enquire="'+svc+(L("\">Discuss your project →","\">Project ဆွေးနွေးမယ် →")+"</a>"+"</div>");
 }
 
 /* ---------- portfolio gallery ---------- */
@@ -413,191 +434,194 @@ function svcGallery(){
   var all=[], cat={}, max=0;
   GAL.forEach(function(g){ g.v.forEach(function(i){cat[i]=g.id;}); if(g.v.length>max) max=g.v.length; });
   for(var k=0;k<max;k++){ GAL.forEach(function(g){ if(g.v[k]) all.push(g.v[k]); }); }  /* round-robin: variety first */
-  var chips='<button type="button" class="fchip" data-gal="all" aria-pressed="true">အားလုံး <b>'+all.length+'</b></button>'+
+  var chips=("<button type=\"button\" class=\"fchip\" data-gal=\"all\" aria-pressed=\"true\">"+L("All ","အားလုံး ")+"<b>")+all.length+'</b></button>'+
     GAL.map(function(g){return '<button type="button" class="fchip" data-gal="'+g.id+'" aria-pressed="false">'+g.l+' <b>'+g.v.length+'</b></button>';}).join('');
   var items=all.map(function(i,n){
     return '<div class="vwrap'+(V[i].r==="w"?" wide":"")+'" data-cat="'+cat[i]+'"'+(n>=GAL_FIRST?' data-more hidden':'')+'>'+vid(i)+'</div>';
   }).join('');
-  return '<section class="svc" id="s-portfolio"><div class="svc__head"><span class="eyebrow">Video Portfolio</span><h2>ဖန်တီးပြီးသား AI Video များ</h2>'+
-   '<p>လုပ်ငန်းအမျိုးအစားအလိုက် ခွဲထားပါတယ်။ သင့်လုပ်ငန်းနဲ့ ကိုက်တဲ့ Category ကို ရွေးကြည့်ပါ။</p></div>'+
+  return ("<section class=\"svc\" id=\"s-portfolio\">"+"<div class=\"svc__head\">"+"<span class=\"eyebrow\">"+"Video Portfolio"+"</span>"+"<h2>"+L("AI videos we've made","ဖန်တီးပြီးသား AI Video များ")+"</h2>")+
+   ("<p>"+L("Grouped by business type. Pick the category that matches your business.","လုပ်ငန်းအမျိုးအစားအလိုက် ခွဲထားပါတယ်။ သင့်လုပ်ငန်းနဲ့ ကိုက်တဲ့ Category ကို ရွေးကြည့်ပါ။")+"</p>"+"</div>")+
    '<div class="fchips" role="group" aria-label="Video categories">'+chips+'</div>'+
    '<div class="ex" id="ex-gal">'+items+'</div>'+
-   '<button class="btn btn--ghost btn--sm more" type="button" data-showmore="ex-gal">Video အားလုံး ကြည့်မယ် ('+all.length+') ↓</button></section>';
+   ("<button class=\"btn btn--ghost btn--sm more\" type=\"button\" data-showmore=\"ex-gal\">"+L("View all videos (","Video အားလုံး ကြည့်မယ် ("))+all.length+') ↓</button></section>';
 }
 
 /* ---------- services ---------- */
 function svcAd(){
   var first=["ad-skincare","ad-herbal","ad-food"], rest=["ad-driving-school","ad-signboard","ad-driving"];
   return '<section class="svc" id="s-ad"><div class="svc__head"><span class="eyebrow">AI Ad Video</span><h2>AI Ad Video</h2>'+
-   '<p>Product နဲ့ Service တွေအတွက် Facebook၊ TikTok နဲ့ Social Media Advertising တွေမှာ အသုံးပြုနိုင်တဲ့ AI ကြော်ငြာ Video Short တွေ ဖန်တီးပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">Script ကနေ ကြော်ငြာ Video အဖြစ်</div>'+flow({
-     inp: t("Product ဓာတ်ပုံ + အခြေခံအချက်အလက်၊ ဒါမှမဟုတ် ပြောချင်တဲ့ Script")+shot("storyboard.jpg","Script and scene prompts for an auditing service ad","ဥပမာ - Script နဲ့ Scene တစ်ခုချင်းစီအတွက် Prompt"),
-     steps:["AI Visual ဖန်တီး","Script နဲ့ အသံ ပြင်ဆင်","Editing လုပ်ပြီး Social Media Format ထုတ်"],
-     out: t("စက္ကန့် ၂၀–၅၀ Social Media ကြော်ငြာ Video")+vid("ad-audit-service",{cap:1})
+   ("<p>"+L("We create short AI ad videos for your products and services, ready for Facebook, TikTok and social media advertising.","Product နဲ့ Service တွေအတွက် Facebook၊ TikTok နဲ့ Social Media Advertising တွေမှာ အသုံးပြုနိုင်တဲ့ AI ကြော်ငြာ Video Short တွေ ဖန်တီးပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("From script to ad video","Script ကနေ ကြော်ငြာ Video အဖြစ်")+"</div>")+flow({
+     inp: t(L("Product photos and basic details, or the script you want","Product ဓာတ်ပုံ + အခြေခံအချက်အလက်၊ ဒါမှမဟုတ် ပြောချင်တဲ့ Script"))+shot("storyboard.jpg","Script and scene prompts for an auditing service ad",L("Example: script and a prompt for each scene","ဥပမာ - Script နဲ့ Scene တစ်ခုချင်းစီအတွက် Prompt")),
+     steps:[L("Create AI visuals","AI Visual ဖန်တီး"),L("Prepare script and voiceover","Script နဲ့ အသံ ပြင်ဆင်"),L("Edit and export for social media","Editing လုပ်ပြီး Social Media Format ထုတ်")],
+     out: t(L("20–50 second social media ad video","စက္ကန့် ၂၀–၅၀ Social Media ကြော်ငြာ Video"))+vid("ad-audit-service",{cap:1})
    })+'</div>'+
-   pkg({svc:"ad",price:"250,000 MMK",per:"/ လ",chips:["30 videos / လ","စက္ကန့် ၂၀–၅၀"],inc:[
-     "တစ်လ Short Video ၃၀ ခုအထိ","Video တစ်ခုလျှင် စက္ကန့် ၂၀–၅၀","AI နဲ့ ဖန်တီးထားတဲ့ Visual များ","Product / Service ကြော်ငြာ Content","Social Media အတွက် အဆင်သင့် Format","အခြေခံ Editing"]})+
+   pkg({svc:"ad",price:"250,000 MMK",per:L("/ month","/ လ"),chips:[L("30 videos / month","30 videos / လ"),L("20–50 seconds","စက္ကန့် ၂၀–၅၀")],inc:[
+     L("Up to 30 short videos a month","တစ်လ Short Video ၃၀ ခုအထိ"),L("20–50 seconds per video","Video တစ်ခုလျှင် စက္ကန့် ၂၀–၅၀"),L("AI-generated visuals","AI နဲ့ ဖန်တီးထားတဲ့ Visual များ"),L("Product / service ad content","Product / Service ကြော်ငြာ Content"),L("Ready-to-post social media format","Social Media အတွက် အဆင်သင့် Format"),L("Basic editing","အခြေခံ Editing")]})+
    '<div><div class="sub">Portfolio Examples</div><div class="ex" id="ex-ad">'+first.map(function(i){return '<div class="vwrap">'+vid(i)+'</div>';}).join('')+
    rest.map(function(i){return '<div class="vwrap" data-more hidden>'+vid(i)+'</div>';}).join('')+'</div>'+
-   '<button class="btn btn--ghost btn--sm more" type="button" data-showmore="ex-ad" style="margin-top:14px">ဥပမာ ထပ်ကြည့်မယ် ↓</button></div>'+
+   ("<button class=\"btn btn--ghost btn--sm more\" type=\"button\" data-showmore=\"ex-ad\" style=\"margin-top:14px\">"+L("See more examples ↓","ဥပမာ ထပ်ကြည့်မယ် ↓")+"</button>"+"</div>")+
    cta("ad")+'</section>';
 }
 function svcModel(){
   return '<section class="svc" id="s-model"><div class="svc__head"><span class="eyebrow">AI Model / Character Video</span><h2>AI Model / Character Video</h2>'+
-   '<p>AI Model၊ Virtual Presenter၊ AI Character တွေကို အသုံးပြုပြီး Product၊ Real Estate၊ Service နဲ့ Brand Promotion Video တွေ ဖန်တီးပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">Brand တစ်ခုကို AI Character နဲ့ ပြောပြမယ်</div>'+flow({
-     inp: t("Brand / Product အချက်အလက်၊ လိုချင်တဲ့ Character ပုံစံနဲ့ ပြောချင်တဲ့ Message"),
-     steps:["AI Model / Character ဖန်တီး","Product / Service ကို Video ထဲ ပေါင်းထည့်","Short-form Video Editing"],
-     out: t("စက္ကန့် ၂၀–၅၀ Brand Promotion Video")+vid("model-restaurant",{cap:1})
+   ("<p>"+L("We use AI models, virtual presenters and AI characters to create product, real estate, service and brand promotion videos.","AI Model၊ Virtual Presenter၊ AI Character တွေကို အသုံးပြုပြီး Product၊ Real Estate၊ Service နဲ့ Brand Promotion Video တွေ ဖန်တီးပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("Tell your brand story with an AI character","Brand တစ်ခုကို AI Character နဲ့ ပြောပြမယ်")+"</div>")+flow({
+     inp: t(L("Brand / product details, the character style you want and your message","Brand / Product အချက်အလက်၊ လိုချင်တဲ့ Character ပုံစံနဲ့ ပြောချင်တဲ့ Message")),
+     steps:[L("Create the AI model / character","AI Model / Character ဖန်တီး"),L("Add your product / service into the video","Product / Service ကို Video ထဲ ပေါင်းထည့်"),"Short-form Video Editing"],
+     out: t(L("20–50 second brand promotion video","စက္ကန့် ၂၀–၅၀ Brand Promotion Video"))+vid("model-restaurant",{cap:1})
    })+'</div>'+
-   pkg({svc:"model",price:"300,000 MMK",per:"/ လ",chips:["20 videos / လ","စက္ကန့် ၂၀–၅၀"],inc:[
-     "တစ်လ Video ၂၀ ခုအထိ","Video တစ်ခုလျှင် စက္ကန့် ၂၀–၅၀","AI Model / Character ဖန်တီးပေးခြင်း","Product / Service ကို Video ထဲ ပေါင်းထည့်ခြင်း","Short-form Video Editing"]})+
+   pkg({svc:"model",price:"300,000 MMK",per:L("/ month","/ လ"),chips:[L("20 videos / month","20 videos / လ"),L("20–50 seconds","စက္ကန့် ၂၀–၅၀")],inc:[
+     L("Up to 20 videos a month","တစ်လ Video ၂၀ ခုအထိ"),L("20–50 seconds per video","Video တစ်ခုလျှင် စက္ကန့် ၂၀–၅၀"),L("AI model / character creation","AI Model / Character ဖန်တီးပေးခြင်း"),L("Your product / service placed in the video","Product / Service ကို Video ထဲ ပေါင်းထည့်ခြင်း"),"Short-form Video Editing"]})+
    '<div><div class="sub">Portfolio Examples</div><div class="ex">'+
    '<div class="vwrap wide">'+vid("model-presenter")+'</div>'+
-   '<div class="vwrap">'+shot("model-input.jpg","AI generated model wearing a branded polo shirt","AI နဲ့ ဖန်တီးထားတဲ့ Model ပုံ")+'</div></div></div>'+
+   '<div class="vwrap">'+shot("model-input.jpg","AI generated model wearing a branded polo shirt",L("AI-generated model image","AI နဲ့ ဖန်တီးထားတဲ့ Model ပုံ"))+'</div></div></div>'+
    cta("model")+'</section>';
 }
 function svcWalk(){
   return '<section class="svc" id="s-walk"><div class="svc__head"><span class="eyebrow">AI Walkthrough Video</span><h2>AI Walkthrough Video</h2>'+
-   '<p>Website၊ App၊ Product၊ Property သို့မဟုတ် Service အသုံးပြုပုံကို ရှင်းလင်းလွယ်ကူစွာ ပြသနိုင်တဲ့ Walkthrough Video တွေ ဖန်တီးပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">ဓာတ်ပုံတစ်ပုံကနေ Video အဖြစ်</div>'+flow({
-     inp: shot("property-input.jpg","Original property listing photo of a furnished condo living room","မူရင်း Property ဓာတ်ပုံ"),
-     steps:["ဓာတ်ပုံတွေကို Scene အလိုက် စီစဉ်","ကင်မရာ လှုပ်ရှားမှုနဲ့ Video ဖန်တီး","Step-by-step ပြသပုံ Edit လုပ်"],
-     out: t("Social Media အတွက် အဆင်သင့် Walkthrough Video")+vid("walk-property")
+   ("<p>"+L("Walkthrough videos that clearly show how your website, app, product, property or service works.","Website၊ App၊ Product၊ Property သို့မဟုတ် Service အသုံးပြုပုံကို ရှင်းလင်းလွယ်ကူစွာ ပြသနိုင်တဲ့ Walkthrough Video တွေ ဖန်တီးပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("From one photo to a video","ဓာတ်ပုံတစ်ပုံကနေ Video အဖြစ်")+"</div>")+flow({
+     inp: shot("property-input.jpg","Original property listing photo of a furnished condo living room",L("Original property photo","မူရင်း Property ဓာတ်ပုံ")),
+     steps:[L("Arrange photos into scenes","ဓာတ်ပုံတွေကို Scene အလိုက် စီစဉ်"),L("Animate with camera movement","ကင်မရာ လှုပ်ရှားမှုနဲ့ Video ဖန်တီး"),L("Edit the step-by-step presentation","Step-by-step ပြသပုံ Edit လုပ်")],
+     out: t(L("Walkthrough video ready for social media","Social Media အတွက် အဆင်သင့် Walkthrough Video"))+vid("walk-property")
    })+'</div>'+
-   pkg({svc:"walk",price:"300,000 MMK",per:"/ လ",chips:["30 videos / လ","စက္ကန့် ၂၀–၅၀"],inc:[
-     "တစ်လ Video ၃၀ ခုအထိ","Video တစ်ခုလျှင် စက္ကန့် ၂၀–၅၀","Step-by-step ရှင်းလင်းတဲ့ Visual","Screen / Product ပြသမှု","Short-form Editing"]})+
+   pkg({svc:"walk",price:"300,000 MMK",per:L("/ month","/ လ"),chips:[L("30 videos / month","30 videos / လ"),L("20–50 seconds","စက္ကန့် ၂၀–၅၀")],inc:[
+     L("Up to 30 videos a month","တစ်လ Video ၃၀ ခုအထိ"),L("20–50 seconds per video","Video တစ်ခုလျှင် စက္ကန့် ၂၀–၅၀"),L("Clear step-by-step visuals","Step-by-step ရှင်းလင်းတဲ့ Visual"),L("Screen / product demonstration","Screen / Product ပြသမှု"),"Short-form Editing"]})+
    cta("walk")+'</section>';
 }
 function svcAnim(){
   return '<section class="svc" id="s-anim"><div class="svc__head"><span class="eyebrow">AI Animation</span><h2>AI Animation</h2>'+
-   '<p>Animation၊ Illustration နဲ့ Motion Visual တွေကို အသုံးပြုပြီး Entertainment၊ Social Media နဲ့ Creative Content တွေအတွက် AI Animation Video တွေ ဖန်တီးပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">Idea ကနေ Motion Content အဖြစ်</div>'+flow({
-     inp: t("Idea၊ Script၊ ဒါမှမဟုတ် Animation လုပ်ချင်တဲ့ ပုံ / Video"),
-     steps:["Motion Visual နဲ့ Text Animation ဒီဇိုင်း","AI နဲ့ Animation ဖန်တီး","Music၊ Sound ထည့်ပြီး Final Edit"],
-     out: t("စက္ကန့် ၂၀–၅၀ Animation Video")+vid("anim-text",{cap:1})
+   ("<p>"+L("AI animation videos for entertainment, social media and creative content, using animation, illustration and motion visuals.","Animation၊ Illustration နဲ့ Motion Visual တွေကို အသုံးပြုပြီး Entertainment၊ Social Media နဲ့ Creative Content တွေအတွက် AI Animation Video တွေ ဖန်တီးပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("From idea to motion content","Idea ကနေ Motion Content အဖြစ်")+"</div>")+flow({
+     inp: t(L("An idea, a script, or the image / video you want animated","Idea၊ Script၊ ဒါမှမဟုတ် Animation လုပ်ချင်တဲ့ ပုံ / Video")),
+     steps:[L("Design motion visuals and text animation","Motion Visual နဲ့ Text Animation ဒီဇိုင်း"),L("Create the animation with AI","AI နဲ့ Animation ဖန်တီး"),L("Add music and sound, then final edit","Music၊ Sound ထည့်ပြီး Final Edit")],
+     out: t(L("20–50 second animation video","စက္ကန့် ၂၀–၅၀ Animation Video"))+vid("anim-text",{cap:1})
    })+'</div>'+
-   pkg({svc:"anim",price:"500,000 MMK",chips:["Short video · စက္ကန့် ၂၀–၅၀"]})+
+   pkg({svc:"anim",price:"500,000 MMK",chips:[L("Short video · 20–50 seconds","Short video · စက္ကန့် ၂၀–၅၀")]})+
    '<div><div class="sub">Portfolio Examples</div><div class="ex"><div class="vwrap">'+vid("anim-transition")+'</div></div></div>'+
    cta("anim")+'</section>';
 }
 function svcExplain(){
   return '<section class="svc" id="s-explain"><div class="svc__head"><span class="eyebrow">AI Explainer Video</span><h2>AI Explainer Video</h2>'+
-   '<p>လုပ်ငန်း၊ Product၊ Service၊ Knowledge Sharing နဲ့ Educational Content တွေကို ရိုးရှင်းလွယ်ကူစွာ နားလည်နိုင်အောင် AI Explainer Video အဖြစ် ဖန်တီးပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">ရှုပ်ထွေးတဲ့ အကြောင်းအရာကို လွယ်လွယ်ရှင်းပြမယ်</div>'+flow({
-     inp: t("ရှင်းပြချင်တဲ့ အကြောင်းအရာ၊ Knowledge၊ ဒါမှမဟုတ် Script"),
-     steps:["အကြောင်းအရာကို Scene တွေအဖြစ် ခွဲပြီး Script ရေး","AI Visual၊ Animation နဲ့ မြန်မာလို စာတန်းထိုး","အသံထည့်ပြီး Final Edit"],
-     out: t("နားလည်လွယ်တဲ့ Explainer Video")+vid("explain-audit",{cap:1})
+   ("<p>"+L("We turn business, product, service, knowledge-sharing and educational content into simple, easy-to-understand AI explainer videos.","လုပ်ငန်း၊ Product၊ Service၊ Knowledge Sharing နဲ့ Educational Content တွေကို ရိုးရှင်းလွယ်ကူစွာ နားလည်နိုင်အောင် AI Explainer Video အဖြစ် ဖန်တီးပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("Complex topics, explained simply","ရှုပ်ထွေးတဲ့ အကြောင်းအရာကို လွယ်လွယ်ရှင်းပြမယ်")+"</div>")+flow({
+     inp: t(L("The topic, knowledge or script you want explained","ရှင်းပြချင်တဲ့ အကြောင်းအရာ၊ Knowledge၊ ဒါမှမဟုတ် Script")),
+     steps:[L("Break it into scenes and write the script","အကြောင်းအရာကို Scene တွေအဖြစ် ခွဲပြီး Script ရေး"),L("AI visuals, animation and Burmese subtitles","AI Visual၊ Animation နဲ့ မြန်မာလို စာတန်းထိုး"),L("Add voiceover and final edit","အသံထည့်ပြီး Final Edit")],
+     out: t(L("Easy-to-follow explainer video","နားလည်လွယ်တဲ့ Explainer Video"))+vid("explain-audit",{cap:1})
    })+'</div>'+
-   pkg({svc:"explain",price:"300,000 MMK",chips:["Short video · စက္ကန့် ၂၀–၅၀"]})+
+   pkg({svc:"explain",price:"300,000 MMK",chips:[L("Short video · 20–50 seconds","Short video · စက္ကန့် ၂၀–၅၀")]})+
    '<div><div class="sub">Portfolio Examples</div><div class="ex"><div class="vwrap">'+vid("explain-howto")+'</div></div></div>'+
    cta("explain")+'</section>';
 }
 
 function svcTelegram(){
   return '<section class="svc" id="s-bot"><div class="svc__head"><span class="eyebrow">Telegram Business Bot</span><h2>Telegram Business Bot</h2>'+
-   '<p>Telegram ထဲကနေပဲ Data စစ်ဆေးခြင်း၊ Data ထည့်သွင်းခြင်းနဲ့ စာရင်းအင်းလုပ်ငန်းတွေကို အလိုအလျောက် လုပ်ဆောင်ပေးတဲ့ Bot ဖန်တီးပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">ကိုယ်တိုင်လုပ်နေရတဲ့ စာရင်းအလုပ်ကို Bot က လုပ်ပေးမယ်</div>'+
+   ("<p>"+L("We build bots that check data, enter data and handle record-keeping automatically, all inside Telegram.","Telegram ထဲကနေပဲ Data စစ်ဆေးခြင်း၊ Data ထည့်သွင်းခြင်းနဲ့ စာရင်းအင်းလုပ်ငန်းတွေကို အလိုအလျောက် လုပ်ဆောင်ပေးတဲ့ Bot ဖန်တီးပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("Let a bot do your manual bookkeeping","ကိုယ်တိုင်လုပ်နေရတဲ့ စာရင်းအလုပ်ကို Bot က လုပ်ပေးမယ်")+"</div>")+
    '<div class="seq seq--tg"><div class="seq__main"><div class="seq__row">'+
-    '<div class="stepn"><b>STEP 01</b><img src="tg-menu.jpg" alt="Telegram balance sheet bot command menu" loading="lazy"><p>/start နဲ့ စတင်ပြီး /add၊ /list၊ /balance၊ /export Command တွေ ရွေးသုံး</p></div>'+
-    '<div class="stepn"><b>STEP 02</b><img src="tg-balance.jpg" alt="Telegram bot saving an entry and showing the balance sheet" loading="lazy"><p>Entry သိမ်းပြီး /balance နဲ့ Balance ညီမညီ ချက်ချင်းစစ်</p></div></div>'+
-    '<div class="stepn"><b>STEP 03</b><div class="scrollx"><img src="sheet-row.jpg" alt="Google Sheet row created automatically by the bot" loading="lazy"></div><p>Google Sheet ထဲမှာ မှတ်တမ်း အလိုအလျောက် ဝင်သွားတယ်</p></div></div>'+
-    '<div class="seq__res">RESULT · Telegram ထဲကနေပဲ Data Entry နဲ့ Balance Check လုပ်နိုင်ပြီး Excel / Sheet အဖြစ် ထုတ်ယူနိုင်တယ်</div></div>'+
+    ("<div class=\"stepn\">"+"<b>"+"STEP 01"+"</b>"+"<img src=\"tg-menu.jpg\" alt=\"Telegram balance sheet bot command menu\" loading=\"lazy\">"+"<p>"+L("Start with /start, then use the /add, /list, /balance and /export commands","/start နဲ့ စတင်ပြီး /add၊ /list၊ /balance၊ /export Command တွေ ရွေးသုံး")+"</p>"+"</div>")+
+    ("<div class=\"stepn\">"+"<b>"+"STEP 02"+"</b>"+"<img src=\"tg-balance.jpg\" alt=\"Telegram bot saving an entry and showing the balance sheet\" loading=\"lazy\">"+"<p>"+L("Save an entry, then use /balance to check instantly that it balances","Entry သိမ်းပြီး /balance နဲ့ Balance ညီမညီ ချက်ချင်းစစ်")+"</p>"+"</div>"+"</div>")+
+    ("<div class=\"stepn\">"+"<b>"+"STEP 03"+"</b>"+"<div class=\"scrollx\">"+"<img src=\"sheet-row.jpg\" alt=\"Google Sheet row created automatically by the bot\" loading=\"lazy\">"+"</div>"+"<p>"+L("The record is added to Google Sheets automatically","Google Sheet ထဲမှာ မှတ်တမ်း အလိုအလျောက် ဝင်သွားတယ်")+"</p>"+"</div>"+"</div>")+
+    ("<div class=\"seq__res\">"+L("RESULT · Enter data and check balances from Telegram, and export to Excel / Sheets","RESULT · Telegram ထဲကနေပဲ Data Entry နဲ့ Balance Check လုပ်နိုင်ပြီး Excel / Sheet အဖြစ် ထုတ်ယူနိုင်တယ်")+"</div>"+"</div>")+
    '</div>'+
-   '<div class="fcards" style="grid-template-columns:1fr"><div class="fcard"><div class="sub" style="margin:0">Telegram Bot နဲ့ လုပ်ပေးနိုင်တာတွေ</div><ul style="columns:2;column-gap:28px"><li>Data checking</li><li>Data entry</li><li>Bookkeeping</li><li>Customer requests</li><li>Automated notifications</li><li>Contract generation</li><li>Invoice generation</li></ul></div></div>'+
+   ("<div class=\"fcards\" style=\"grid-template-columns:1fr\">"+"<div class=\"fcard\">"+"<div class=\"sub\" style=\"margin:0\">"+L("What a Telegram bot can do","Telegram Bot နဲ့ လုပ်ပေးနိုင်တာတွေ")+"</div>"+"<ul style=\"columns:2;column-gap:28px\">"+"<li>"+"Data checking"+"</li>"+"<li>"+"Data entry"+"</li>"+"<li>"+"Bookkeeping"+"</li>"+"<li>"+"Customer requests"+"</li>"+"<li>"+"Automated notifications"+"</li>"+"<li>"+"Contract generation"+"</li>"+"<li>"+"Invoice generation"+"</li>"+"</ul>"+"</div>"+"</div>")+
    cta("auto")+'</section>';
 }
 function svcChatbot(){
-  return '<section class="svc" id="s-chat"><div class="svc__head"><span class="eyebrow">AI Chatbot Demo</span><h2>Customer Request တွေကို Chatbot က ဖြေပေးမယ်</h2>'+
-   '<p>Customer တွေရဲ့ မေးခွန်းနဲ့ Request တွေကို Button၊ Menu နဲ့ ချက်ချင်း ပြန်ဖြေပေးတဲ့ Chatbot ဥပမာ။ ခရီးစဉ်ရွေးချယ်ရာမှာ ကူညီပေးတဲ့ Travel Assistant အဖြစ် ဖန်တီးထားပါတယ်။</p></div>'+
-   '<div class="gallery gallery--2" style="align-items:start">'+shot("chatbot-travel.jpg","Burmese travel assistant chatbot suggesting a Bangkok and Pattaya itinerary","Chatbot က နိုင်ငံ၊ မြို့၊ ရက်အရေအတွက်ကို မေးပြီး ခရီးစဉ် အကြံပြုပေးပုံ","shot--phone")+
-   '<div class="fcard"><h3>ဘာတွေ လုပ်ပေးနိုင်လဲ</h3><ul><li>မေးခွန်းတွေကို Button နဲ့ ရွေးခိုင်းပြီး ဖြေပေးမယ်</li><li>Customer လိုအပ်ချက်ကို စုစည်းမယ်</li><li>Messenger၊ Telegram စတဲ့ Chat App တွေမှာ အသုံးပြုနိုင်မယ်</li></ul></div></div>'+
+  return ("<section class=\"svc\" id=\"s-chat\">"+"<div class=\"svc__head\">"+"<span class=\"eyebrow\">"+"AI Chatbot Demo"+"</span>"+"<h2>"+L("A chatbot that answers customer requests","Customer Request တွေကို Chatbot က ဖြေပေးမယ်")+"</h2>")+
+   ("<p>"+L("An example chatbot that replies instantly to customer questions and requests with buttons and menus. Built as a travel assistant that helps people choose a trip.","Customer တွေရဲ့ မေးခွန်းနဲ့ Request တွေကို Button၊ Menu နဲ့ ချက်ချင်း ပြန်ဖြေပေးတဲ့ Chatbot ဥပမာ။ ခရီးစဉ်ရွေးချယ်ရာမှာ ကူညီပေးတဲ့ Travel Assistant အဖြစ် ဖန်တီးထားပါတယ်။")+"</p>"+"</div>")+
+   '<div class="gallery gallery--2" style="align-items:start">'+shot("chatbot-travel.jpg","Burmese travel assistant chatbot suggesting a Bangkok and Pattaya itinerary",L("The chatbot asks for country, city and number of days, then suggests an itinerary","Chatbot က နိုင်ငံ၊ မြို့၊ ရက်အရေအတွက်ကို မေးပြီး ခရီးစဉ် အကြံပြုပေးပုံ"),"shot--phone")+
+   ("<div class=\"fcard\">"+"<h3>"+L("What it can do","ဘာတွေ လုပ်ပေးနိုင်လဲ")+"</h3>"+"<ul>"+"<li>"+L("Answer questions through button choices","မေးခွန်းတွေကို Button နဲ့ ရွေးခိုင်းပြီး ဖြေပေးမယ်")+"</li>"+"<li>"+L("Collect what the customer needs","Customer လိုအပ်ချက်ကို စုစည်းမယ်")+"</li>"+"<li>"+L("Work in chat apps such as Messenger and Telegram","Messenger၊ Telegram စတဲ့ Chat App တွေမှာ အသုံးပြုနိုင်မယ်")+"</li>"+"</ul>"+"</div>"+"</div>")+
    cta("auto")+'</section>';
 }
 function otherAuto(){
   var items=[
-   ["Idea Collection & Management","Team ထံကရတဲ့ Idea၊ Customer Feedback နဲ့ Request တွေကို တစ်နေရာတည်းမှာ အလိုအလျောက် စုစည်းပေးပါတယ်။",["Team ideas","Customer feedback","Requests","Lead collection","Automatic organization"]],
-   ["Marketing Automation","Content ပြင်ဆင်ခြင်းကနေ Newsletter ပို့ခြင်းအထိ ထပ်ခါထပ်ခါလုပ်ရတဲ့ Marketing အလုပ်တွေကို Automation လုပ်ပေးပါတယ်။",["Content idea generation","Content preparation","Newsletter sending","Customer updates","Marketing data updates","Recurring workflows"]],
-   ["Document Automation","Contract၊ Invoice၊ Receipt လို Business Document တွေကို အလိုအလျောက် ထုတ်ပေးပါတယ်။",["Contracts","Invoices","Receipts","Business documents"]]];
+   ["Idea Collection & Management",L("Automatically collects team ideas, customer feedback and requests in one place.","Team ထံကရတဲ့ Idea၊ Customer Feedback နဲ့ Request တွေကို တစ်နေရာတည်းမှာ အလိုအလျောက် စုစည်းပေးပါတယ်။"),["Team ideas","Customer feedback","Requests","Lead collection","Automatic organization"]],
+   ["Marketing Automation",L("Automates repetitive marketing work, from preparing content to sending newsletters.","Content ပြင်ဆင်ခြင်းကနေ Newsletter ပို့ခြင်းအထိ ထပ်ခါထပ်ခါလုပ်ရတဲ့ Marketing အလုပ်တွေကို Automation လုပ်ပေးပါတယ်။"),["Content idea generation","Content preparation","Newsletter sending","Customer updates","Marketing data updates","Recurring workflows"]],
+   ["Document Automation",L("Generates business documents such as contracts, invoices and receipts automatically.","Contract၊ Invoice၊ Receipt လို Business Document တွေကို အလိုအလျောက် ထုတ်ပေးပါတယ်။"),["Contracts","Invoices","Receipts","Business documents"]]];
   return '<div class="fcards" style="margin-bottom:22px">'+items.map(function(i){
     return '<div class="fcard"><h3>'+i[0]+'</h3><p>'+i[1]+'</p><ul>'+i[2].map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul></div>';}).join('')+'</div>';
 }
 function svcResearch(){
   return '<section class="svc" id="s-res"><div class="svc__head"><span class="eyebrow">Business Contact Research</span><h2>Business Contact Research</h2>'+
-   '<p>လုပ်ငန်းတွေ၊ ဖောက်သည်ဖြစ်နိုင်သူတွေရဲ့ ဆက်သွယ်ရန်အချက်အလက်တွေကို AI နဲ့ ရှာဖွေစုစည်းပြီး အသုံးပြုလို့ရတဲ့ Sheet အဖြစ် ပြင်ဆင်ပေးပါတယ်။</p></div>'+
-   '<div><div class="flow__title">ရှာဖွေစရာ Information ကနေ စုစည်းပြီးသား Data အဖြစ်</div>'+flow({
-     inp: t("ရှာချင်တဲ့ လုပ်ငန်းအမျိုးအစား၊ မြို့ / နိုင်ငံ၊ ဘယ်လို Customer မျိုးလိုချင်လဲဆိုတဲ့ အချက်"),
-     steps:["AI နဲ့ လုပ်ငန်းတွေကို ရှာဖွေ၊ စစ်ထုတ်","Rating၊ Review စတာတွေနဲ့ ဦးစားပေးအဆင့် သတ်မှတ်","ဆက်သွယ်ရန်အချက်အလက် စုစည်းပြီး Sheet ထုတ်ပေး"],
-     out: t("Priority A / B / C ခွဲပေးထားတဲ့ Lead List နဲ့ Summary")+shot("data-summary.jpg","Summary sheet of business leads by country and priority","Country အလိုက် Summary နဲ့ ဖတ်ပုံညွှန်ကြားချက်")
+   ("<p>"+L("We use AI to find contact details for businesses and potential customers and organise them into a ready-to-use sheet.","လုပ်ငန်းတွေ၊ ဖောက်သည်ဖြစ်နိုင်သူတွေရဲ့ ဆက်သွယ်ရန်အချက်အလက်တွေကို AI နဲ့ ရှာဖွေစုစည်းပြီး အသုံးပြုလို့ရတဲ့ Sheet အဖြစ် ပြင်ဆင်ပေးပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("From scattered information to organised data","ရှာဖွေစရာ Information ကနေ စုစည်းပြီးသား Data အဖြစ်")+"</div>")+flow({
+     inp: t(L("The type of business, city / country and kind of customer you're looking for","ရှာချင်တဲ့ လုပ်ငန်းအမျိုးအစား၊ မြို့ / နိုင်ငံ၊ ဘယ်လို Customer မျိုးလိုချင်လဲဆိုတဲ့ အချက်")),
+     steps:[L("Find and filter businesses with AI","AI နဲ့ လုပ်ငန်းတွေကို ရှာဖွေ၊ စစ်ထုတ်"),L("Rank priority using ratings, reviews and more","Rating၊ Review စတာတွေနဲ့ ဦးစားပေးအဆင့် သတ်မှတ်"),L("Compile contact details into a sheet","ဆက်သွယ်ရန်အချက်အလက် စုစည်းပြီး Sheet ထုတ်ပေး")],
+     out: t(L("A lead list ranked Priority A / B / C, with a summary","Priority A / B / C ခွဲပေးထားတဲ့ Lead List နဲ့ Summary"))+shot("data-summary.jpg","Summary sheet of business leads by country and priority",L("Summary by country, with reading notes","Country အလိုက် Summary နဲ့ ဖတ်ပုံညွှန်ကြားချက်"))
    })+'</div>'+
-   '<div><div class="sub">Result Example</div>'+shot("data-leads.jpg","Lead list spreadsheet with business, sector, rating and review count","Lead List ဥပမာ (ဆက်သွယ်ရန် နံပါတ်နဲ့ Link တွေကို ဖုံးထားပါတယ်)")+'</div>'+
-   '<div><div class="sub">ပါဝင်နိုင်တာတွေ</div><ul class="incl"><li>Business contacts</li><li>Potential customers</li></ul></div>'+
+   '<div><div class="sub">Result Example</div>'+shot("data-leads.jpg","Lead list spreadsheet with business, sector, rating and review count",L("Sample lead list (phone numbers and links are hidden)","Lead List ဥပမာ (ဆက်သွယ်ရန် နံပါတ်နဲ့ Link တွေကို ဖုံးထားပါတယ်)"))+'</div>'+
+   ("<div>"+"<div class=\"sub\">"+L("What can be included","ပါဝင်နိုင်တာတွေ")+"</div>"+"<ul class=\"incl\">"+"<li>"+"Business contacts"+"</li>"+"<li>"+"Potential customers"+"</li>"+"</ul>"+"</div>")+
    cta("research")+'</section>';
 }
 function svcWeb(){
   return '<section class="svc" id="s-web"><div class="svc__head"><span class="eyebrow">AI Web App &amp; Website</span><h2>AI Web App &amp; Website</h2>'+
-   '<p>Idea ကနေ အသုံးပြုလို့ရတဲ့ Website၊ Web App အဖြစ် Design နဲ့ Development လုပ်ပေးပါတယ်။ မြန်မာ / English နှစ်ဘာသာနဲ့ AI Feature တွေ ထည့်သွင်းနိုင်ပါတယ်။</p></div>'+
-   '<div><div class="flow__title">Idea ကနေ အလုပ်လုပ်တဲ့ Website / App အဖြစ်</div>'+flow({
-     inp: t("Idea၊ လိုချင်တဲ့ Feature၊ Reference ဒါမှမဟုတ် ပြောပြချက်"),
-     steps:["UI Design","Frontend နဲ့ AI Feature Development","စမ်းသပ်ပြီး ပြင်ဆင်"],
-     out: t("အသုံးပြုလို့ရတဲ့ Website / Web App")+shot("web-interview.jpg","THANDAR AI Interview Coach web app","THANDAR — AI Interview Coach (အသံနဲ့ ဖြေဆိုတဲ့ အင်တာဗျူး လေ့ကျင့်ရေး App)")
+   ("<p>"+L("We design and develop your idea into a working website or web app, with Burmese / English support and AI features.","Idea ကနေ အသုံးပြုလို့ရတဲ့ Website၊ Web App အဖြစ် Design နဲ့ Development လုပ်ပေးပါတယ်။ မြန်မာ / English နှစ်ဘာသာနဲ့ AI Feature တွေ ထည့်သွင်းနိုင်ပါတယ်။")+"</p>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("From idea to a working website / app","Idea ကနေ အလုပ်လုပ်တဲ့ Website / App အဖြစ်")+"</div>")+flow({
+     inp: t(L("An idea, the features you want, references or a description","Idea၊ လိုချင်တဲ့ Feature၊ Reference ဒါမှမဟုတ် ပြောပြချက်")),
+     steps:["UI Design",L("Frontend and AI feature development","Frontend နဲ့ AI Feature Development"),L("Test and refine","စမ်းသပ်ပြီး ပြင်ဆင်")],
+     out: t(L("A working website / web app","အသုံးပြုလို့ရတဲ့ Website / Web App"))+shot("web-interview.jpg","THANDAR AI Interview Coach web app",L("THANDAR — AI Interview Coach (a voice-based interview practice app)","THANDAR — AI Interview Coach (အသံနဲ့ ဖြေဆိုတဲ့ အင်တာဗျူး လေ့ကျင့်ရေး App)"))
    })+'</div>'+
    '<div><div class="sub">Portfolio Examples</div><div class="gallery gallery--2">'+
-   shot("web-thai-letters.jpg","Thai consonant learning page with Burmese explanations","Siri Thai Language — ထိုင်းအက္ခရာ သင်ကြားရေး")+
-   shot("web-thai-lessons.jpg","Thai language lesson list with progress","Siri Thai Language — သင်ခန်းစာများ နဲ့ ရမှတ်")+'</div></div>'+
-   pkg({svc:"web",price:"စျေးနှုန်း ဆွေးနွေးရန်",note:"Project အကျယ်အဝန်းနဲ့ လိုအပ်ချက်အပေါ်မူတည်ပြီး စျေးနှုန်း သတ်မှတ်ပေးပါမယ်။",cta:"စျေးနှုန်း ဆွေးနွေးမယ် →",
-     inc:["Responsive Website / Web App","မြန်မာ / English Interface","AI Feature (Voice၊ Chat) ထည့်သွင်းမှု"]})+
+   shot("web-thai-letters.jpg","Thai consonant learning page with Burmese explanations",L("Siri Thai Language — learning the Thai alphabet","Siri Thai Language — ထိုင်းအက္ခရာ သင်ကြားရေး"))+
+   shot("web-thai-lessons.jpg","Thai language lesson list with progress",L("Siri Thai Language — lessons and scores","Siri Thai Language — သင်ခန်းစာများ နဲ့ ရမှတ်"))+'</div></div>'+
+   pkg({svc:"web",price:L("Price on request","စျေးနှုန်း ဆွေးနွေးရန်"),note:L("The price depends on the project's scope and requirements.","Project အကျယ်အဝန်းနဲ့ လိုအပ်ချက်အပေါ်မူတည်ပြီး စျေးနှုန်း သတ်မှတ်ပေးပါမယ်။"),cta:L("Discuss pricing →","စျေးနှုန်း ဆွေးနွေးမယ် →"),
+     inc:["Responsive Website / Web App",L("Burmese / English interface","မြန်မာ / English Interface"),L("AI features (voice, chat)","AI Feature (Voice၊ Chat) ထည့်သွင်းမှု")]})+
    cta("web")+'</section>';
 }
 
 function trainCard(id,title,blurb,items){
-  return '<div class="fcard"><span class="eyebrow">Training</span><h3>'+title+'</h3><p>'+blurb+'</p><ul>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><a class="btn btn--sm" href="#enquiry" data-enquire="'+id+'" style="justify-self:start;margin-top:6px">ဒီသင်တန်း ဆွေးနွေးမယ် →</a></div>';
+  return '<div class="fcard"><span class="eyebrow">Training</span><h3>'+title+'</h3><p>'+blurb+'</p><ul>'+items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ul><a class="btn btn--sm" href="#enquiry" data-enquire="'+id+(L("\" style=\"justify-self:start;margin-top:6px\">Discuss this course →","\" style=\"justify-self:start;margin-top:6px\">ဒီသင်တန်း ဆွေးနွေးမယ် →")+"</a>"+"</div>");
 }
 function svcTraining(){
-  return '<section class="svc" id="s-train"><div class="svc__head"><span class="eyebrow">AI Training</span><h2>ကိုယ်တိုင် လုပ်တတ်အောင် သင်ပေးမယ်</h2>'+
-   '<p>သင့်လုပ်ငန်း၊ သင့်အလုပ်အတွက် လိုအပ်တဲ့ AI Skill တွေကို သင်တန်းသားရဲ့ အဆင့်နဲ့ လိုအပ်ချက်ကိုက်အောင် သင်ကြားပေးပါတယ်။</p></div>'+
+  return ("<section class=\"svc\" id=\"s-train\">"+"<div class=\"svc__head\">"+"<span class=\"eyebrow\">"+"AI Training"+"</span>"+"<h2>"+L("Learn to do it yourself","ကိုယ်တိုင် လုပ်တတ်အောင် သင်ပေးမယ်")+"</h2>")+
+   ("<p>"+L("We teach the AI skills your business or job needs, matched to your level and goals.","သင့်လုပ်ငန်း၊ သင့်အလုပ်အတွက် လိုအပ်တဲ့ AI Skill တွေကို သင်တန်းသားရဲ့ အဆင့်နဲ့ လိုအပ်ချက်ကိုက်အောင် သင်ကြားပေးပါတယ်။")+"</p>"+"</div>")+
    '<div class="fcards fcards--2">'+
-   trainCard("train-video","AI Video Training","AI နဲ့ Short Video ကို ကိုယ်တိုင် ဖန်တီးနည်း သင်ကြားပေးပါတယ်။",["Script နဲ့ Scene ပြင်ဆင်ခြင်း","AI Visual နဲ့ Video ဖန်တီးခြင်း","Editing နဲ့ Social Media Format ထုတ်ခြင်း"])+
-   trainCard("train-research","AI Research Training","AI နဲ့ Information ရှာဖွေစုစည်းပြီး အသုံးပြုလို့ရတဲ့ Data အဖြစ် ပြင်ဆင်နည်း သင်ကြားပေးပါတယ်။",["AI နဲ့ ရှာဖွေစစ်ထုတ်ခြင်း","Data ကို Sheet အဖြစ် စနစ်တကျ စုစည်းခြင်း","Business Research နဲ့ Lead ရှာဖွေခြင်း"])+
-   trainCard("train-workflow","AI Workflow Setup Training","နေ့စဉ်အလုပ်တွေကို AI နဲ့ Automation လုပ်ဖို့ Workflow တည်ဆောက်နည်း သင်ကြားပေးပါတယ်။",["ထပ်ခါထပ်ခါလုပ်ရတဲ့ အလုပ်တွေကို ရှာဖွေခြင်း","Telegram Bot နဲ့ Automation Workflow တည်ဆောက်ခြင်း","စမ်းသပ်ပြီး ပြင်ဆင်အသုံးပြုခြင်း"])+
-   trainCard("train-web","Website Development Training","AI ကို အသုံးပြုပြီး Website ကို Design ကနေ Publish အထိ ကိုယ်တိုင် ဖန်တီးနည်း သင်ကြားပေးပါတယ်။",["Website Idea နဲ့ Layout စီစဉ်ခြင်း","AI နဲ့ Design နဲ့ Code ရေးခြင်း","Publish လုပ်ပြီး ပြင်ဆင်ခြင်း"])+
-   '</div>'+cta("train-video","သင်တန်းတက်ချင်ပါသလား?")+'</section>';
+   trainCard("train-video","AI Video Training",L("Learn to create short videos with AI yourself.","AI နဲ့ Short Video ကို ကိုယ်တိုင် ဖန်တီးနည်း သင်ကြားပေးပါတယ်။"),[L("Preparing scripts and scenes","Script နဲ့ Scene ပြင်ဆင်ခြင်း"),L("Creating AI visuals and video","AI Visual နဲ့ Video ဖန်တီးခြင်း"),L("Editing and exporting for social media","Editing နဲ့ Social Media Format ထုတ်ခြင်း")])+
+   trainCard("train-research","AI Research Training",L("Learn to find and organise information with AI and turn it into usable data.","AI နဲ့ Information ရှာဖွေစုစည်းပြီး အသုံးပြုလို့ရတဲ့ Data အဖြစ် ပြင်ဆင်နည်း သင်ကြားပေးပါတယ်။"),[L("Searching and filtering with AI","AI နဲ့ ရှာဖွေစစ်ထုတ်ခြင်း"),L("Organising data neatly in sheets","Data ကို Sheet အဖြစ် စနစ်တကျ စုစည်းခြင်း"),L("Business research and lead finding","Business Research နဲ့ Lead ရှာဖွေခြင်း")])+
+   trainCard("train-workflow","AI Workflow Setup Training",L("Learn to build workflows that automate your daily tasks with AI.","နေ့စဉ်အလုပ်တွေကို AI နဲ့ Automation လုပ်ဖို့ Workflow တည်ဆောက်နည်း သင်ကြားပေးပါတယ်။"),[L("Spotting repetitive tasks","ထပ်ခါထပ်ခါလုပ်ရတဲ့ အလုပ်တွေကို ရှာဖွေခြင်း"),L("Building Telegram bot and automation workflows","Telegram Bot နဲ့ Automation Workflow တည်ဆောက်ခြင်း"),L("Testing, refining and using them","စမ်းသပ်ပြီး ပြင်ဆင်အသုံးပြုခြင်း")])+
+   trainCard("train-web","Website Development Training",L("Learn to create a website with AI yourself, from design to publishing.","AI ကို အသုံးပြုပြီး Website ကို Design ကနေ Publish အထိ ကိုယ်တိုင် ဖန်တီးနည်း သင်ကြားပေးပါတယ်။"),[L("Planning the website idea and layout","Website Idea နဲ့ Layout စီစဉ်ခြင်း"),L("Designing and coding with AI","AI နဲ့ Design နဲ့ Code ရေးခြင်း"),L("Publishing and updating","Publish လုပ်ပြီး ပြင်ဆင်ခြင်း")])+
+   '</div>'+cta("train-video",L("Interested in training?","သင်တန်းတက်ချင်ပါသလား?"))+'</section>';
 }
 
 /* ---------- categories ---------- */
-var CATS=[
- {id:"video",no:"01",title:"AI Video Creation",short:"AI Video",
-  desc:"လုပ်ငန်း၊ Product၊ Service၊ Real Estate နဲ့ Social Media အတွက် AI နည်းပညာအသုံးပြုပြီး Short Video တွေ ဖန်တီးပေးပါတယ်။",
-  price:"250,000 MMK မှ စတင်သည်",cover:["ad-skincare.jpg","model-restaurant.jpg","explain-audit.jpg"],
-  note:"Short-form Video · စက္ကန့် ၂၀–၅၀",
-  render:function(){return svcGallery()+svcAd()+svcModel()+svcWalk()+svcAnim()+svcExplain();}},
- {id:"automation",no:"02",title:"AI Business Automation",short:"Automation",
-  desc:"နေ့စဉ် ထပ်ခါထပ်ခါလုပ်နေရတဲ့ Business Tasks တွေကို AI နဲ့ Automation ပြုလုပ်ပြီး အချိန်နဲ့ လုပ်အားကို သက်သာစေဖို့ ကူညီပေးပါတယ်။",
-  price:"300,000 MMK မှ စတင်သည်",cover:["tg-balance.jpg","chatbot-travel.jpg","sheet-row.jpg"],
-  render:function(){return svcTelegram()+otherAuto()+svcChatbot()+
-    '<section class="svc"><div class="sub" style="margin:0">Package</div>'+pkg({svc:"auto",price:"300,000 MMK",per:"မှ စတင်သည်",note:"Project လိုအပ်ချက်အပေါ်မူတည်ပြီး စျေးနှုန်း ပြောင်းလဲနိုင်ပါတယ်။",cta:"Automation အကြောင်း ဆွေးနွေးမယ် →"})+'</section>';}},
- {id:"research",no:"03",title:"AI Research & Data",short:"Research & Data",
-  desc:"လုပ်ငန်းအတွက် လိုအပ်တဲ့ Information နဲ့ Data တွေကို AI နဲ့ မြန်မြန်ရှာဖွေ၊ စုစည်းပြီး အသုံးပြုလို့ရတဲ့ပုံစံနဲ့ ပြင်ဆင်ပေးပါတယ်။",
-  price:"500,000 MMK မှ စတင်သည်",cover:["data-summary.jpg","data-leads.jpg"],
-  render:function(){return svcResearch()+'<section class="svc"><div class="sub" style="margin:0">Package</div>'+pkg({svc:"research",price:"500,000 MMK",per:"မှ စတင်သည်",cta:"Research အကြောင်း ဆွေးနွေးမယ် →"})+'</section>';}},
- {id:"web",no:"04",title:"AI Website & App Development",short:"Website & App",
-  desc:"Business Website၊ Web App နဲ့ AI Tool တွေကို Idea ကနေ အသုံးပြုလို့ရတဲ့ Digital Product အဖြစ် ဖန်တီးပေးပါတယ်။",
-  price:"စျေးနှုန်း ဆွေးနွေးရန်",cover:["web-interview.jpg","web-thai-letters.jpg","web-thai-lessons.jpg"],
-  render:function(){return svcWeb();}},
- {id:"training",no:"05",title:"AI Training",short:"Training",
-  desc:"AI Video၊ AI Research၊ AI Workflow Setup နဲ့ Website Development တို့ကို ကိုယ်တိုင် လုပ်တတ်အောင် လက်တွေ့ကျကျ သင်ကြားပေးပါတယ်။",
-  price:"စျေးနှုန်း ဆွေးနွေးရန်",render:function(){return svcTraining();}}
-];
 var ICONS={
  video:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path class="f" d="M10 9.2v5.6l4.8-2.8z"/></svg>',
  automation:'<svg viewBox="0 0 24 24"><path d="M13 2.5L4.5 13.5h6.5l-1 8 8.5-11H12z"/></svg>',
  research:'<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20.5 20.5l-5.4-5.4M8 12.5v-2M10.5 12.5V8M13 12.5v-3"/></svg>',
  web:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M8.5 13.5L6.5 15.5l2 2M15.5 13.5l2 2-2 2"/></svg>',
  training:'<svg viewBox="0 0 24 24"><path d="M2.5 9L12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11.3v4.4c0 1.4 2.5 2.8 5.5 2.8s5.5-1.4 5.5-2.8v-4.4M21.5 9v5"/></svg>'};
-var SERVICES=[
- ["ad","AI Ad Video — 250,000 MMK / လ"],["model","AI Model / Character Video — 300,000 MMK / လ"],["walk","AI Walkthrough Video — 300,000 MMK / လ"],
- ["anim","AI Animation — 500,000 MMK"],["explain","AI Explainer Video — 300,000 MMK"],["auto","AI Business Automation — 300,000 MMK မှ"],
- ["research","AI Research & Data — 500,000 MMK မှ"],["web","AI Website & App Development"],["train-video","AI Video Training"],["train-research","AI Research Training"],["train-workflow","AI Workflow Setup Training"],["train-web","Website Development Training"],["other","အခြား / မသေချာသေးပါ"]];
+var CATS, SERVICES;
+function buildData(){
+CATS=[
+ {id:"video",no:"01",title:"AI Video Creation",short:"AI Video",
+  desc:L("We create AI-powered short videos for businesses, products, services, real estate and social media.","လုပ်ငန်း၊ Product၊ Service၊ Real Estate နဲ့ Social Media အတွက် AI နည်းပညာအသုံးပြုပြီး Short Video တွေ ဖန်တီးပေးပါတယ်။"),
+  price:L("From 250,000 MMK","250,000 MMK မှ စတင်သည်"),cover:["ad-skincare.jpg","model-restaurant.jpg","explain-audit.jpg"],
+  note:L("Short-form Video · 20–50 seconds","Short-form Video · စက္ကန့် ၂၀–၅၀"),
+  render:function(){return svcGallery()+svcAd()+svcModel()+svcWalk()+svcAnim()+svcExplain();}},
+ {id:"automation",no:"02",title:"AI Business Automation",short:"Automation",
+  desc:L("We automate your repetitive daily business tasks with AI to save you time and effort.","နေ့စဉ် ထပ်ခါထပ်ခါလုပ်နေရတဲ့ Business Tasks တွေကို AI နဲ့ Automation ပြုလုပ်ပြီး အချိန်နဲ့ လုပ်အားကို သက်သာစေဖို့ ကူညီပေးပါတယ်။"),
+  price:L("From 300,000 MMK","300,000 MMK မှ စတင်သည်"),cover:["tg-balance.jpg","chatbot-travel.jpg","sheet-row.jpg"],
+  render:function(){return svcTelegram()+otherAuto()+svcChatbot()+
+    '<section class="svc"><div class="sub" style="margin:0">Package</div>'+pkg({svc:"auto",price:"300,000 MMK",per:L("starting price","မှ စတင်သည်"),note:L("The price may change depending on project requirements.","Project လိုအပ်ချက်အပေါ်မူတည်ပြီး စျေးနှုန်း ပြောင်းလဲနိုင်ပါတယ်။"),cta:L("Discuss automation →","Automation အကြောင်း ဆွေးနွေးမယ် →")})+'</section>';}},
+ {id:"research",no:"03",title:"AI Research & Data",short:"Research & Data",
+  desc:L("We use AI to quickly find and organise the information and data your business needs, in a ready-to-use form.","လုပ်ငန်းအတွက် လိုအပ်တဲ့ Information နဲ့ Data တွေကို AI နဲ့ မြန်မြန်ရှာဖွေ၊ စုစည်းပြီး အသုံးပြုလို့ရတဲ့ပုံစံနဲ့ ပြင်ဆင်ပေးပါတယ်။"),
+  price:L("From 500,000 MMK","500,000 MMK မှ စတင်သည်"),cover:["data-summary.jpg","data-leads.jpg"],
+  render:function(){return svcResearch()+'<section class="svc"><div class="sub" style="margin:0">Package</div>'+pkg({svc:"research",price:"500,000 MMK",per:L("starting price","မှ စတင်သည်"),cta:L("Discuss research →","Research အကြောင်း ဆွေးနွေးမယ် →")})+'</section>';}},
+ {id:"web",no:"04",title:"AI Website & App Development",short:"Website & App",
+  desc:L("We turn ideas for business websites, web apps and AI tools into working digital products.","Business Website၊ Web App နဲ့ AI Tool တွေကို Idea ကနေ အသုံးပြုလို့ရတဲ့ Digital Product အဖြစ် ဖန်တီးပေးပါတယ်။"),
+  price:L("Price on request","စျေးနှုန်း ဆွေးနွေးရန်"),cover:["web-interview.jpg","web-thai-letters.jpg","web-thai-lessons.jpg"],
+  render:function(){return svcWeb();}},
+ {id:"training",no:"05",title:"AI Training",short:"Training",
+  desc:L("Hands-on training in AI video, AI research, AI workflow setup and website development, so you can do it yourself.","AI Video၊ AI Research၊ AI Workflow Setup နဲ့ Website Development တို့ကို ကိုယ်တိုင် လုပ်တတ်အောင် လက်တွေ့ကျကျ သင်ကြားပေးပါတယ်။"),
+  price:L("Price on request","စျေးနှုန်း ဆွေးနွေးရန်"),render:function(){return svcTraining();}}
+];
+SERVICES=[
+ ["ad",L("AI Ad Video — 250,000 MMK / month","AI Ad Video — 250,000 MMK / လ")],["model",L("AI Model / Character Video — 300,000 MMK / month","AI Model / Character Video — 300,000 MMK / လ")],["walk",L("AI Walkthrough Video — 300,000 MMK / month","AI Walkthrough Video — 300,000 MMK / လ")],
+ ["anim","AI Animation — 500,000 MMK"],["explain","AI Explainer Video — 300,000 MMK"],["auto",L("AI Business Automation — from 300,000 MMK","AI Business Automation — 300,000 MMK မှ")],
+ ["research",L("AI Research & Data — from 500,000 MMK","AI Research & Data — 500,000 MMK မှ")],["web","AI Website & App Development"],["train-video","AI Video Training"],["train-research","AI Research Training"],["train-workflow","AI Workflow Setup Training"],["train-web","Website Development Training"],["other",L("Other / not sure yet","အခြား / မသေချာသေးပါ")]];
+}
 var selected="";
 
 /* ---------- views ---------- */
@@ -606,46 +630,62 @@ function home(){
     return '<a class="cat" href="#'+c.id+'"><div class="cat__top"><span class="cat__icon" aria-hidden="true">'+ICONS[c.id]+'</span><span class="cat__no">'+c.no+'</span></div>'+
       '<div class="cat__body"><h2>'+c.title+'</h2><p>'+c.desc+'</p><div class="cat__foot"><span class="price-pill">'+c.price+'</span><span class="btn btn--sm">View Services →</span></div></div></a>';}).join('');
   return '<section class="hero"><div><span class="eyebrow">Pwint AI Digital Services</span></div>'+
-   '<h1>AI နည်းပညာနဲ့ သင့်လုပ်ငန်းရဲ့ <em>Marketing</em> နဲ့ လုပ်ငန်းလည်ပတ်မှုတွေကို ပိုမိုထိရောက်အောင် ပြောင်းလဲလိုက်ပါ။</h1>'+
-   '<p class="lead">Marketing လုပ်ငန်းစဉ်တွေကို အလိုအလျောက်လုပ်ဆောင်နိုင်ဖို့၊ နေ့စဉ်လုပ်ငန်းတာဝန်တွေကို လျှော့ချနိုင်ဖို့နဲ့ လုပ်ငန်းတိုးတက်မှုကို ပိုမိုမြန်ဆန်စေဖို့ AI နည်းပညာနဲ့ ကူညီပေးပါတယ်။</p>'+
-   '<div class="hero__cta"><a class="btn" href="#video">Services ကြည့်မယ် ↓</a><a class="btn btn--ghost" href="#enquiry" data-enquire="">Project ဆွေးနွေးမယ် →</a></div>'+
-   '<div><div class="flow__title">ဥပမာ - Property ဓာတ်ပုံတစ်ပုံကနေ Walkthrough Video</div>'+flow({
-     inp: shot("property-input.jpg","Original property listing photo","မူရင်း Property ဓာတ်ပုံ"),
-     steps:["ဓာတ်ပုံကို Scene အဖြစ် စီစဉ်","AI နဲ့ ကင်မရာ လှုပ်ရှားမှု ဖန်တီး","Edit လုပ်ပြီး Social Media Format ထုတ်"],
+   ("<h1>"+L("Make your ","AI နည်းပညာနဲ့ သင့်လုပ်ငန်းရဲ့ ")+"<em>"+"Marketing"+"</em>"+L(" and operations work better with AI."," နဲ့ လုပ်ငန်းလည်ပတ်မှုတွေကို ပိုမိုထိရောက်အောင် ပြောင်းလဲလိုက်ပါ။")+"</h1>")+
+   ("<p class=\"lead\">"+L("We use AI to automate your marketing, cut down daily tasks and help your business grow faster.","Marketing လုပ်ငန်းစဉ်တွေကို အလိုအလျောက်လုပ်ဆောင်နိုင်ဖို့၊ နေ့စဉ်လုပ်ငန်းတာဝန်တွေကို လျှော့ချနိုင်ဖို့နဲ့ လုပ်ငန်းတိုးတက်မှုကို ပိုမိုမြန်ဆန်စေဖို့ AI နည်းပညာနဲ့ ကူညီပေးပါတယ်။")+"</p>")+
+   ("<div class=\"hero__cta\">"+"<a class=\"btn\" href=\"#video\">"+L("View services ↓","Services ကြည့်မယ် ↓")+"</a>"+"<a class=\"btn btn--ghost\" href=\"#enquiry\" data-enquire=\"\">"+L("Discuss your project →","Project ဆွေးနွေးမယ် →")+"</a>"+"</div>")+
+   ("<div>"+"<div class=\"flow__title\">"+L("Example: a walkthrough video from one property photo","ဥပမာ - Property ဓာတ်ပုံတစ်ပုံကနေ Walkthrough Video")+"</div>")+flow({
+     inp: shot("property-input.jpg","Original property listing photo",L("Original property photo","မူရင်း Property ဓာတ်ပုံ")),
+     steps:[L("Arrange the photo into scenes","ဓာတ်ပုံကို Scene အဖြစ် စီစဉ်"),L("Create camera movement with AI","AI နဲ့ ကင်မရာ လှုပ်ရှားမှု ဖန်တီး"),L("Edit and export for social media","Edit လုပ်ပြီး Social Media Format ထုတ်")],
      out: t("Walkthrough Video")+vid("walk-property")})+'</div></section>'+
-   '<section aria-label="How it works"><div class="how"><div><span class="eyebrow">YOU HAVE</span><h3>သင့်မှာရှိတာ</h3><p>ဓာတ်ပုံ၊ Idea၊ Data၊ ကိုယ်တိုင်လုပ်နေရတဲ့ အလုပ်</p></div>'+
-   '<div><span class="eyebrow">I TRANSFORM</span><h3>AI နဲ့ ပြောင်းလဲပေးမယ်</h3><p>AI + Design + Automation + Research</p></div>'+
-   '<div><span class="eyebrow">YOU GET</span><h3>သင်ရမယ့်အရာ</h3><p>Video၊ Website၊ Automation၊ စုစည်းပြီးသား Data</p></div></div></section>'+
-   '<section style="margin-top:34px"><span class="eyebrow">Services</span><h2 style="font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;margin-top:6px">ဘာလုပ်ပေးနိုင်လဲ</h2><div class="cats">'+cards+'</div></section>'+
+   ("<section aria-label=\"How it works\">"+"<div class=\"how\">"+"<div>"+"<span class=\"eyebrow\">"+"YOU HAVE"+"</span>"+"<h3>"+L("What you have","သင့်မှာရှိတာ")+"</h3>"+"<p>"+L("Photos, ideas, data, manual work","ဓာတ်ပုံ၊ Idea၊ Data၊ ကိုယ်တိုင်လုပ်နေရတဲ့ အလုပ်")+"</p>"+"</div>")+
+   ("<div>"+"<span class=\"eyebrow\">"+"I TRANSFORM"+"</span>"+"<h3>"+L("AI transforms it","AI နဲ့ ပြောင်းလဲပေးမယ်")+"</h3>"+"<p>"+"AI + Design + Automation + Research"+"</p>"+"</div>")+
+   ("<div>"+"<span class=\"eyebrow\">"+"YOU GET"+"</span>"+"<h3>"+L("What you get","သင်ရမယ့်အရာ")+"</h3>"+"<p>"+L("Videos, websites, automation, organised data","Video၊ Website၊ Automation၊ စုစည်းပြီးသား Data")+"</p>"+"</div>"+"</div>"+"</section>")+
+   ("<section style=\"margin-top:34px\">"+"<span class=\"eyebrow\">"+"Services"+"</span>"+"<h2 style=\"font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:800;margin-top:6px\">"+L("What we can do for you","ဘာလုပ်ပေးနိုင်လဲ")+"</h2>"+"<div class=\"cats\">")+cards+'</div></section>'+
    '<section style="margin-top:34px">'+cta("")+'</section>';
 }
 function category(c){
   var idx=CATS.indexOf(c), others=CATS.filter(function(x){return x!==c;});
-  return '<a class="crumb" href="#home">← Services အားလုံး</a>'+
+  return ("<a class=\"crumb\" href=\"#home\">"+L("← All services","← Services အားလုံး")+"</a>")+
    '<section class="phead"><span class="eyebrow">'+c.no+' · '+c.short+'</span><h1>'+c.title+'</h1><p>'+c.desc+'</p><span class="price-pill">'+c.price+'</span></section>'+
    c.render()+
    '<nav class="nextcats" aria-label="Other services">'+others.map(function(o){return '<a href="#'+o.id+'"><span>'+o.no+' · '+o.title+'<br><small>'+o.price+'</small></span><span>→</span></a>';}).join('')+'</nav>';
 }
 function enquiry(){
   var opts=SERVICES.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===selected?' selected':'')+'>'+s[1]+'</option>';}).join('');
-  return '<a class="crumb" href="#home">← Services အားလုံး</a><div class="enq"><div style="display:grid;gap:14px;align-content:start"><span class="eyebrow">Enquiry</span>'+
-   '<h1 style="font-size:clamp(1.8rem,4.6vw,2.8rem);font-weight:800;line-height:1.5">Project ဆွေးနွေးမယ်</h1>'+
-   '<p style="color:var(--ink-2)">အမည်၊ Viber နံပါတ်နဲ့ သိချင်တာ၊ လိုချင်တာကို ရေးပေးပါ။ ပြန်လည်ဆက်သွယ်ပါမယ်။</p>'+
-   '<ol class="how-list"><li>Form ဖြည့်ပြီး ပို့ပါ</li><li>Viber မှာ ပြန်ဆက်သွယ်ပါမယ်</li><li>လိုအပ်ချက်နဲ့ စျေးနှုန်း ဆွေးနွေးပြီး စတင်ပါမယ်</li></ol>'+
+  return ("<a class=\"crumb\" href=\"#home\">"+L("← All services","← Services အားလုံး")+"</a>"+"<div class=\"enq\">"+"<div style=\"display:grid;gap:14px;align-content:start\">"+"<span class=\"eyebrow\">"+"Enquiry"+"</span>")+
+   ("<h1 style=\"font-size:clamp(1.8rem,4.6vw,2.8rem);font-weight:800;line-height:1.5\">"+L("Discuss your project","Project ဆွေးနွေးမယ်")+"</h1>")+
+   ("<p style=\"color:var(--ink-2)\">"+L("Tell us your name, Viber number and what you want to know or need. We'll get back to you.","အမည်၊ Viber နံပါတ်နဲ့ သိချင်တာ၊ လိုချင်တာကို ရေးပေးပါ။ ပြန်လည်ဆက်သွယ်ပါမယ်။")+"</p>")+
+   ("<ol class=\"how-list\">"+"<li>"+L("Fill in and send the form","Form ဖြည့်ပြီး ပို့ပါ")+"</li>"+"<li>"+L("We'll contact you on Viber","Viber မှာ ပြန်ဆက်သွယ်ပါမယ်")+"</li>"+"<li>"+L("We agree on needs and price, then start","လိုအပ်ချက်နဲ့ စျေးနှုန်း ဆွေးနွေးပြီး စတင်ပါမယ်")+"</li>"+"</ol>")+
    (VIBER_NUMBER?'<p><b>Viber:</b> <span style="user-select:all">'+VIBER_NUMBER+'</span></p>':'')+'</div>'+
    '<form class="form" id="enqForm" novalidate>'+
-   '<div class="field" id="f-name"><label for="name">အမည်</label><input id="name" name="name" autocomplete="name" required><span class="err" hidden>အမည် ရေးပေးပါ</span></div>'+
-   '<div class="field" id="f-viber"><label for="viber">Viber နံပါတ်</label><input id="viber" name="viber" type="tel" inputmode="tel" autocomplete="tel" placeholder="09xxxxxxxxx" required><small>ပြန်ဆက်သွယ်ရမယ့် Viber နံပါတ်</small><span class="err" hidden>Viber နံပါတ် ရေးပေးပါ</span></div>'+
-   '<div class="field"><label for="service">စိတ်ဝင်စားတဲ့ Service</label><select id="service" name="service"><option value="">ရွေးချယ်ပါ</option>'+opts+'</select></div>'+
-   '<div class="field" id="f-msg"><label for="message">Enquiry Message</label><textarea id="message" name="message" required placeholder="သိချင်တာ၊ လိုချင်တဲ့ အလုပ်ကို ရေးပေးပါ"></textarea><span class="err" hidden>Message ရေးပေးပါ</span></div>'+
+   ("<div class=\"field\" id=\"f-name\">"+"<label for=\"name\">"+L("Name","အမည်")+"</label>"+"<input id=\"name\" name=\"name\" autocomplete=\"name\" required>"+"<span class=\"err\" hidden>"+L("Please enter your name","အမည် ရေးပေးပါ")+"</span>"+"</div>")+
+   ("<div class=\"field\" id=\"f-viber\">"+"<label for=\"viber\">"+L("Viber number","Viber နံပါတ်")+"</label>"+"<input id=\"viber\" name=\"viber\" type=\"tel\" inputmode=\"tel\" autocomplete=\"tel\" placeholder=\"09xxxxxxxxx\" required>"+"<small>"+L("The Viber number we should contact you on","ပြန်ဆက်သွယ်ရမယ့် Viber နံပါတ်")+"</small>"+"<span class=\"err\" hidden>"+L("Please enter your Viber number","Viber နံပါတ် ရေးပေးပါ")+"</span>"+"</div>")+
+   ("<div class=\"field\">"+"<label for=\"service\">"+L("Service you're interested in","စိတ်ဝင်စားတဲ့ Service")+"</label>"+"<select id=\"service\" name=\"service\">"+"<option value=\"\">"+L("Choose one","ရွေးချယ်ပါ")+"</option>")+opts+'</select></div>'+
+   ("<div class=\"field\" id=\"f-msg\">"+"<label for=\"message\">"+"Enquiry Message"+"</label>"+L("<textarea id=\"message\" name=\"message\" required placeholder=\"What would you like to know or have done?\">","<textarea id=\"message\" name=\"message\" required placeholder=\"သိချင်တာ၊ လိုချင်တဲ့ အလုပ်ကို ရေးပေးပါ\">")+"</textarea>"+"<span class=\"err\" hidden>"+L("Please enter a message","Message ရေးပေးပါ")+"</span>"+"</div>")+
    '<div class="hp" aria-hidden="true"><label>Leave empty<input id="_honey" name="_honey" tabindex="-1" autocomplete="off"></label></div>'+
    '<div id="enqStatus" role="status" aria-live="polite"></div>'+
-   '<button class="btn" id="enqBtn" type="submit">Enquiry ပို့မယ် →</button></form></div>';
+   ("<button class=\"btn\" id=\"enqBtn\" type=\"submit\">"+L("Send enquiry →","Enquiry ပို့မယ် →")+"</button>"+"</form>"+"</div>");
 }
 
 /* ---------- routing ---------- */
 var app=document.getElementById("app"), nav=document.getElementById("nav");
-nav.innerHTML=CATS.map(function(c){return '<a href="#'+c.id+'" data-nav="'+c.id+'">'+c.short+'</a>';}).join('');
+function applyLang(){
+  buildData();
+  document.documentElement.lang=LANG;
+  nav.innerHTML=CATS.map(function(c){return '<a href="#'+c.id+'" data-nav="'+c.id+'">'+c.short+'</a>';}).join('');
+  document.getElementById("barCta").textContent=L("Enquire","ဆွေးနွေးမယ်");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-lang]"),function(b){b.setAttribute("aria-pressed",b.getAttribute("data-lang")===LANG?"true":"false");});
+}
+function setLang(l){
+  if(l===LANG) return;
+  var y=window.scrollY, f=document.getElementById("enqForm"), kept=null;
+  if(f) kept={name:f.name.value,viber:f.viber.value,message:f.message.value,service:f.service.value};
+  LANG=l; try{ localStorage.setItem("lang",l); }catch(e){}
+  applyLang(); route();
+  f=document.getElementById("enqForm");
+  if(f&&kept) Object.keys(kept).forEach(function(k){f.elements[k].value=kept[k];});
+  window.scrollTo({top:y,behavior:"instant"});
+}
 function route(){
   var h=(location.hash||"").replace("#","")||"home", c=CATS.filter(function(x){return x.id===h;})[0];
   app.innerHTML = c ? category(c) : (h==="enquiry" ? enquiry() : home()+footer());
@@ -659,6 +699,7 @@ window.addEventListener("hashchange",route);
 
 /* ---------- interactions ---------- */
 document.addEventListener("click",function(e){
+  var lb=e.target.closest("[data-lang]"); if(lb){ setLang(lb.getAttribute("data-lang")); return; }
   var enq=e.target.closest("[data-enquire]"); if(enq){ selected=enq.getAttribute("data-enquire")||selected; }
   var b=e.target.closest(".vid__btn");
   if(b){
@@ -697,30 +738,31 @@ function bindForm(){
     if(!ok){ var first=f.querySelector(".bad input,.bad textarea"); if(first) first.focus(); return; }
     if(f._honey.value) return;
     var btn=document.getElementById("enqBtn"), st=document.getElementById("enqStatus");
-    btn.disabled=true; btn.textContent="ပို့နေပါတယ်…"; st.innerHTML="";
+    btn.disabled=true; btn.textContent=L("Sending…","ပို့နေပါတယ်…"); st.innerHTML="";
     var body={name:d.name,viber:d.viber,service:d.service,message:d.message,_subject:"New enquiry: "+d.service,_template:"table",_captcha:"false"};
-    var summary="အမည်: "+d.name+"\nViber: "+d.viber+"\nService: "+d.service+"\nMessage: "+d.message;
+    var summary=L("Name: ","အမည်: ")+d.name+"\nViber: "+d.viber+"\nService: "+d.service+"\nMessage: "+d.message;
     fetch("https://formsubmit.co/ajax/"+ENQUIRY_EMAIL,{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify(body)})
       .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
       .then(function(r){
         if(r.ok && (r.j.success===true||r.j.success==="true")){
-          st.innerHTML='<div class="notice notice--ok">ကျေးဇူးတင်ပါတယ်။ သင့် Enquiry ကို လက်ခံရရှိပါပြီ။ Viber မှာ ပြန်ဆက်သွယ်ပါမယ်။</div>';
+          st.innerHTML=("<div class=\"notice notice--ok\">"+L("Thank you. We've received your enquiry and will contact you on Viber.","ကျေးဇူးတင်ပါတယ်။ သင့် Enquiry ကို လက်ခံရရှိပါပြီ။ Viber မှာ ပြန်ဆက်သွယ်ပါမယ်။")+"</div>");
           f.reset(); btn.hidden=true;
         } else { throw new Error("rejected"); }
       })
       .catch(function(){
-        st.innerHTML='<div class="notice notice--err">Form ကို ပို့လို့မရသေးပါ။ အောက်က စာကို Copy ကူးပြီး Viber ကနေ တိုက်ရိုက်ပို့ပေးပါ။'+(VIBER_NUMBER?' Viber: '+VIBER_NUMBER:'')+'<pre id="enqCopy"></pre><button class="btn btn--ghost btn--sm" type="button" id="enqCopyBtn" style="margin-top:10px">Copy ကူးမယ်</button></div>';
+        st.innerHTML=("<div class=\"notice notice--err\">"+L("The form couldn't be sent. Please copy the text below and send it to us on Viber.","Form ကို ပို့လို့မရသေးပါ။ အောက်က စာကို Copy ကူးပြီး Viber ကနေ တိုက်ရိုက်ပို့ပေးပါ။"))+(VIBER_NUMBER?' Viber: '+VIBER_NUMBER:'')+("<pre id=\"enqCopy\">"+"</pre>"+"<button class=\"btn btn--ghost btn--sm\" type=\"button\" id=\"enqCopyBtn\" style=\"margin-top:10px\">"+L("Copy","Copy ကူးမယ်")+"</button>"+"</div>");
         document.getElementById("enqCopy").textContent=summary;
         document.getElementById("enqCopyBtn").onclick=function(){
-          var done=function(){document.getElementById("enqCopyBtn").textContent="Copy ကူးပြီးပါပြီ";};
+          var done=function(){document.getElementById("enqCopyBtn").textContent=L("Copied","Copy ကူးပြီးပါပြီ");};
           if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(summary).then(done,function(){selectText();});}else{selectText();}
         };
         function selectText(){var r=document.createRange();r.selectNodeContents(document.getElementById("enqCopy"));var s=getSelection();s.removeAllRanges();s.addRange(r);}
-        btn.disabled=false; btn.textContent="Enquiry ပို့မယ် →";
+        btn.disabled=false; btn.textContent=L("Send enquiry →","Enquiry ပို့မယ် →");
       });
   });
 }
 
+applyLang();
 route();
 })();
 </script>
